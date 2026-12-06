@@ -66,7 +66,7 @@ $ cc -o efitool src/*.c
 
 ### CMake Build
 ```console
-$ cmake -Bbuild -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+$ cmake -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
 $ cmake --build build
 $ # Optionally install the application
 $ cmake --install build --prefix ~/.local
@@ -77,16 +77,18 @@ The EDK2 package `EfiToolPkg` can be used to build `efitool` as an EFI Shell app
 
 This requires the EDK2 build system and EDK2 libc. An example of setting this up is shown below.
 ```console
-$ cd ..
+$ # Preparation
 $ git clone https://github.com/tianocore/edk2.git
 $ git clone https://github.com/tianocore/edk2-libc.git
 $ cd edk2
 $ git submodule update --init
 $ make -C BaseTools
-$ export PACKAGES_PATH=$PWD:$PWD/../edk2-libc:$PWD/../efitool
+$ # Building (set efitool_path as appropriate)
+$ efitool_path="$PWD/../efitool"
+$ export PACKAGES_PATH="$PWD:$PWD/../edk2-libc:$efitool_path"
 $ . edksetup.sh
 $ build -p EfiToolPkg/EfiTool.dsc -t GCC -a X64 -b RELEASE
-$ cp Build/EfiToolPkg/RELEASE_GCC/X64/efitool.efi .
+$ ls Build/EfiToolPkg/RELEASE_GCC/X64/efitool.efi
 ```
 
 ### Open Watcom Build
@@ -98,13 +100,11 @@ For fun, Open Watcom can be used to build `efitool` for DOS.
 ## Development
 The following CMake flags are recommended for development with GCC or Clang.
 ```console
-$ cmake -Bbuild-dev \
+$ cmake -B build-dev \
 -DCMAKE_C_STANDARD=99 \
 -DCMAKE_C_EXTENSIONS=OFF \
--DCMAKE_C_FLAGS="\
--Wall -Wextra -Wpedantic -Wconversion -Wundef -Wshadow -Wmissing-prototypes -Wmissing-variable-declarations \
--fsanitize=undefined,address \
-" \
+-DCMAKE_C_FLAGS="-Wall -Wextra -Wpedantic -Wconversion -Wundef -Wshadow -Wmissing-prototypes -Wmissing-variable-declarations \
+                 -fsanitize=undefined,address" \
 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 -DCMAKE_BUILD_TYPE=Debug
 ```
@@ -127,4 +127,23 @@ $ cmake -P Lint.cmake
 If you want to use Clangd, it can be configured as shown below.
 ```console
 $ printf "CompileFlags:\n  CompilationDatabase: build-dev\n" >.clangd
+```
+
+## Testing With QEMU and EDK2
+This assumes you have done the preparation steps from "EDK2 Build".
+```console
+$ cd edk2
+$ # Set efitool_path as appropriate
+$ efitool_path="$PWD/../efitool"
+$ cmake -S "$efitool_path" -B Build/efitool -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+$ cmake --build Build/efitool
+$ export PACKAGES_PATH="$PWD:$PWD/../edk2-libc:$efitool_path"
+$ . edksetup.sh
+$ build -p EfiToolPkg/EfiTool.dsc -t GCC -a X64 -b RELEASE
+$ build -p OvmfPkg/OvmfPkgX64.dsc -t GCC -a X64 -b DEBUG -D SECURE_BOOT_ENABLE=TRUE
+$ test_dir="$(EFITOOL=Build/efitool/efitool "$efitool_path/test.sh" \
+              Build/OvmfX64/DEBUG_GCC/X64/Shell.efi \
+              Build/EfiToolPkg/RELEASE_GCC/X64/efitool.efi)"
+$ qemu-system-x86_64 -machine q35 -bios Build/OvmfX64/DEBUG_GCC/FV/OVMF.fd -drive if=virtio,format=raw,file=fat:rw:"$test_dir" \
+                     -debugcon stdio -global isa-debugcon.iobase=0x402
 ```

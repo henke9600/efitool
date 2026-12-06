@@ -6,7 +6,7 @@ OPENSSL="${OPENSSL:-openssl}"
 CLANG="${CLANG:-clang}"
 
 echo_eval() {
-    printf "%s\n" "$1" && eval "$1"
+    printf "%s\n" "$1" >&2 && eval "$1"
 }
 
 # UEFI 2.11
@@ -25,6 +25,7 @@ auth_update_timestamp="2001-02-03 01:02:04"
 
 tmp_dir="$(mktemp -d)"
 out_dir="$tmp_dir/out" && mkdir "$out_dir"
+printf "%s\n" "$out_dir"
 cert_dir="$out_dir/cert" && mkdir "$cert_dir"
 efi_dir="$out_dir/efi" && mkdir "$efi_dir"
 dmpstore_dir="$out_dir/dmpstore" && mkdir "$dmpstore_dir"
@@ -195,26 +196,34 @@ echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outfor
 echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=PK -key \"$pk_key\" -out \"$pk_cert\" -sha256"
 pk_cert_size="$(wc -c <"$pk_cert" | tr -d ' ')"
 
-kek_key="$cert_dir/kek.key"
-kek_cert="$cert_dir/kek.cer"
-echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outform der -out \"$kek_key\""
-echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=KEK -key \"$kek_key\" -out \"$kek_cert\" -sha256"
-kek_cert_size="$(wc -c <"$kek_cert" | tr -d ' ')"
+kek1_key="$cert_dir/kek1.key"
+kek1_cert="$cert_dir/kek1.cer"
+echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outform der -out \"$kek1_key\""
+echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=KEK1 -key \"$kek1_key\" -out \"$kek1_cert\" -sha256"
+kek1_cert_size="$(wc -c <"$kek1_cert" | tr -d ' ')"
 
-db_key="$cert_dir/db.key"
-echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outform der -out \"$db_key\""
+kek2_key="$cert_dir/kek2.key"
+kek2_cert="$cert_dir/kek2.cer"
+echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outform der -out \"$kek2_key\""
+echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=KEK2 -key \"$kek2_key\" -out \"$kek2_cert\" -sha256"
+kek2_cert_size="$(wc -c <"$kek2_cert" | tr -d ' ')"
+
+db1_key="$cert_dir/db1.key"
+echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outform der -out \"$db1_key\""
 db1_cert="$cert_dir/db1.cer"
-echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=DB1 -key \"$db_key\" -out \"$db1_cert\" -sha256"
+echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=DB1 -key \"$db1_key\" -out \"$db1_cert\" -sha256"
 db1_cert_size="$(wc -c <"$db1_cert" | tr -d ' ')"
 
+db2_key="$cert_dir/db2.key"
+echo_eval "$OPENSSL genpkey -algorithm rsa -pkeyopt rsa_keygen_bits:2048 -outform der -out \"$db2_key\""
 db2_cert="$cert_dir/db2.cer"
-echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=DB2 -key \"$db_key\" -out \"$db2_cert\" -sha256"
+echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=DB2 -key \"$db2_key\" -out \"$db2_cert\" -sha256"
 db2_cert_size="$(wc -c <"$db2_cert" | tr -d ' ')"
 
 cp "$cert_dir"/*.cer "$build_dir"
 
 other_cert="$cert_dir/other.cer"
-echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=Other -key \"$db_key\" -out \"$other_cert\" -sha256"
+echo_eval "$OPENSSL req -new -x509 -keyform der -outform der -subj /CN=Other -key \"$db1_key\" -out \"$other_cert\" -sha256"
 
 # Hash efi images
 signed_efi_hash="$tmp_dir/signed.pehash"
@@ -233,29 +242,57 @@ echo_eval "$EFITOOL calculate-pe-hash -o \"$unsigned_efi_hash\" \"$unsigned_efi\
 signed_efi_tosign="$tmp_dir/signed.tosign"
 echo_eval "$EFITOOL prepare-pe-signing -o \"$signed_efi_tosign\" \"$signed_efi_hash\""
 signed_efi_sig="$tmp_dir/signed.sig"
-echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$db_key\" -out \"$signed_efi_sig\" \"$signed_efi_tosign\""
+echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$db1_key\" -out \"$signed_efi_sig\" \"$signed_efi_tosign\""
 echo_eval "$EFITOOL build-signed-pe -o \"$signed_efi\" \"$db1_cert\" \"$signed_efi_sig\" \"$signed_efi\""
 signed_signed_efi_hash="$tmp_dir/signed_signed.pehash"
 echo_eval "$EFITOOL calculate-pe-hash -o \"$signed_signed_efi_hash\" \"$signed_efi\""
 echo_eval "cmp \"$signed_signed_efi_hash\" \"$signed_efi_hash\""
 
+# For hashed2.efi, sign with the other cert that isn't included in db
 hashed2_efi_tosign="$tmp_dir/hashed2.tosign"
 echo_eval "$EFITOOL prepare-pe-signing -o \"$hashed2_efi_tosign\" \"$hashed2_efi_hash\""
 hashed2_efi_sig="$tmp_dir/hashed2.sig"
-echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$db_key\" -out \"$hashed2_efi_sig\" \"$hashed2_efi_tosign\""
+echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$db1_key\" -out \"$hashed2_efi_sig\" \"$hashed2_efi_tosign\""
 echo_eval "$EFITOOL build-signed-pe -o \"$hashed2_efi\" \"$other_cert\" \"$hashed2_efi_sig\" \"$hashed2_efi\""
 signed_hashed2_efi_hash="$tmp_dir/signed_hashed2.pehash"
 echo_eval "$EFITOOL calculate-pe-hash -o \"$signed_hashed2_efi_hash\" \"$hashed2_efi\""
 echo_eval "cmp \"$signed_hashed2_efi_hash\" \"$hashed2_efi_hash\""
+
+# Sign and install user efi files
+first=1
+for efi in "$@"; do
+    dir="$efi_dir"
+    name="${efi##*/}"
+    if test "$first" = 1; then
+        dir="$efi_dir/boot" && mkdir "$dir"
+        name="bootx64.efi"
+        first=0
+        cat >"$out_dir/startup.nsh" <<END
+fs0:
+dmpstore -all -l dmpstore\sb.dsl
+END
+    fi
+    efi_hash="$tmp_dir/efi.pehash"
+    echo_eval "$EFITOOL calculate-pe-hash -o \"$efi_hash\" \"$efi\""
+    efi_tosign="$tmp_dir/efi.tosign"
+    echo_eval "$EFITOOL prepare-pe-signing -o \"$efi_tosign\" \"$efi_hash\""
+    efi_sig="$tmp_dir/efi.sig"
+    echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$db1_key\" -out \"$efi_sig\" \"$efi_tosign\""
+    echo_eval "$EFITOOL build-signed-pe -o \"$dir/$name\" \"$db1_cert\" \"$efi_sig\" \"$efi\""
+done
 
 # Build signature data
 pk_cert_owner=4b0e7722-c235-4696-928e-d86fe40dd241
 pk_cert_esd="$build_dir/PK11.esd"
 echo_eval "$EFITOOL build-signature-data -o \"$pk_cert_esd\" $pk_cert_owner \"$pk_cert\""
 
-kek_cert_owner=2d7f2ca9-bebd-4d3a-9162-b182383dc3de
-kek_cert_esd="$build_dir/KEK11.esd"
-echo_eval "$EFITOOL build-signature-data -o \"$kek_cert_esd\" $kek_cert_owner \"$kek_cert\""
+kek1_cert_owner=2d7f2ca9-bebd-4d3a-9162-b182383dc3de
+kek1_cert_esd="$build_dir/KEK11.esd"
+echo_eval "$EFITOOL build-signature-data -o \"$kek1_cert_esd\" $kek1_cert_owner \"$kek1_cert\""
+
+kek2_cert_owner=b330ea84-e685-4633-8119-f3ff232f5f14
+kek2_cert_esd="$build_dir/KEK21.esd"
+echo_eval "$EFITOOL build-signature-data -o \"$kek2_cert_esd\" $kek2_cert_owner \"$kek2_cert\""
 
 hashed_efi_owner=08610c35-0edc-4847-b3d1-1838a811407f
 hashed_efi_esd="$build_dir/db11.esd"
@@ -281,8 +318,11 @@ echo_eval "$EFITOOL build-signature-data -o \"$unsigned_efi_esd\" $unsigned_efi_
 pk_cert_esl="$build_dir/PK1.esl"
 echo_eval "$EFITOOL build-signature-list -o \"$pk_cert_esl\" $cert_x509_guid \"$pk_cert_esd\""
 
-kek_cert_esl="$build_dir/KEK1.esl"
-echo_eval "$EFITOOL build-signature-list -o \"$kek_cert_esl\" $cert_x509_guid \"$kek_cert_esd\""
+kek1_cert_esl="$build_dir/KEK1.esl"
+echo_eval "$EFITOOL build-signature-list -o \"$kek1_cert_esl\" $cert_x509_guid \"$kek1_cert_esd\""
+
+kek2_cert_esl="$build_dir/KEK2.esl"
+echo_eval "$EFITOOL build-signature-list -o \"$kek2_cert_esl\" $cert_x509_guid \"$kek2_cert_esd\""
 
 hash_esl="$build_dir/db1.esl"
 echo_eval "$EFITOOL build-signature-list -o \"$hash_esl\" $cert_sha256_guid \"$hashed_efi_esd\" \"$hashed2_efi_esd\""
@@ -302,8 +342,7 @@ echo_eval "$EFITOOL build-signature-database -o \"$pk\" \"$pk_cert_esl\""
 echo_eval "cmp \"$pk\" \"$pk_cert_esl\""
 
 kek="$build_dir/kek.sigdb"
-echo_eval "$EFITOOL build-signature-database -o \"$kek\" \"$kek_cert_esl\""
-echo_eval "cmp \"$kek\" \"$kek_cert_esl\""
+echo_eval "$EFITOOL build-signature-database -o \"$kek\" \"$kek1_cert_esl\" \"$kek2_cert_esl\""
 
 db="$build_dir/db.sigdb"
 echo_eval "$EFITOOL build-signature-database -o \"$db\" \"$hash_esl\" \"$db1_cert_esl\" \"$db2_cert_esl\""
@@ -333,8 +372,8 @@ echo_eval "\
 $EFITOOL prepare-auth2-signing $sb_attrs -o \"$tmp_dir/db.tosign\" --timestamp \"$auth_timestamp\" \
 db $image_security_database_guid \"$db\"\
 "
-echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$kek_key\" -out \"$db_sig\" \"$tmp_dir/db.tosign\""
-echo_eval "$EFITOOL build-auth2-data -o \"$db_auth\" --timestamp \"$auth_timestamp\" \"$kek_cert\" \"$db_sig\" \"$db\""
+echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$kek1_key\" -out \"$db_sig\" \"$tmp_dir/db.tosign\""
+echo_eval "$EFITOOL build-auth2-data -o \"$db_auth\" --timestamp \"$auth_timestamp\" \"$kek1_cert\" \"$db_sig\" \"$db\""
 
 db_update_auth="$build_dir/db_update.auth"
 db_update_sig="$build_dir/db_update.sig"
@@ -342,9 +381,9 @@ echo_eval "\
 $EFITOOL prepare-auth2-signing $sb_update_attrs -o \"$tmp_dir/db_update.tosign\" --timestamp \"$auth_update_timestamp\" \
 db $image_security_database_guid \"$db_update\"\
 "
-echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$kek_key\" -out \"$db_update_sig\" \"$tmp_dir/db_update.tosign\""
+echo_eval "$OPENSSL dgst -sha256 -keyform der -sign \"$kek2_key\" -out \"$db_update_sig\" \"$tmp_dir/db_update.tosign\""
 echo_eval "\
-$EFITOOL build-auth2-data -o \"$db_update_auth\" --timestamp \"$auth_update_timestamp\" \"$kek_cert\" \"$db_update_sig\" \"$db_update\"\
+$EFITOOL build-auth2-data -o \"$db_update_auth\" --timestamp \"$auth_update_timestamp\" \"$kek2_cert\" \"$db_update_sig\" \"$db_update\"\
 "
 
 # Build efivarfs data
@@ -473,7 +512,7 @@ $EFITOOL parse-auth2-data -o \"$parse_db\" -c \"$tmp_db_auth_cert\" -s \"$parse_
 \"$parse_db_auth\" >\"$stdout\"\
 "
 echo_eval "printf '$auth_timestamp\t\n' | cmp \"$stdout\" -"
-echo_eval "cmp \"$tmp_db_auth_cert\" \"$kek_cert\""
+echo_eval "cmp \"$tmp_db_auth_cert\" \"$kek1_cert\""
 
 parse_db_update="$parse_dir/${db_update##*/}"
 parse_db_update_sig="$parse_dir/${db_update_sig##*/}"
@@ -483,7 +522,7 @@ $EFITOOL parse-auth2-data -o \"$parse_db_update\" -c \"$tmp_db_update_auth_cert\
 \"$parse_db_update_auth\" >\"$stdout\"\
 "
 echo_eval "printf '$auth_update_timestamp\t\n' | cmp \"$stdout\" -"
-echo_eval "cmp \"$tmp_db_update_auth_cert\" \"$kek_cert\""
+echo_eval "cmp \"$tmp_db_update_auth_cert\" \"$kek2_cert\""
 
 # Parse signature databases
 echo_eval "$EFITOOL parse-signature-database -o \"$parse_dir/PK\" \"$parse_pk\" >\"$stdout\""
@@ -503,7 +542,8 @@ for esl in "$parse_dir"/*.esl; do
     prefix="${esl%%.esl}"
     name="${prefix##*/}"
     if test "$name" = PK1; then expected="$cert_x509_guid\t$((pk_cert_size + 16 + 28))\t$((pk_cert_size + 16))\n"
-    elif test "$name" = KEK1; then expected="$cert_x509_guid\t$((kek_cert_size + 16 + 28))\t$((kek_cert_size + 16))\n"
+    elif test "$name" = KEK1; then expected="$cert_x509_guid\t$((kek1_cert_size + 16 + 28))\t$((kek1_cert_size + 16))\n"
+    elif test "$name" = KEK2; then expected="$cert_x509_guid\t$((kek2_cert_size + 16 + 28))\t$((kek2_cert_size + 16))\n"
     elif test "$name" = db1; then expected="$cert_sha256_guid\t$((48 * 2 + 28))\t48\n"
     elif test "$name" = db2; then expected="$cert_x509_guid\t$((db1_cert_size + 16 + 28))\t$((db1_cert_size + 16))\n"
     elif test "$name" = db3; then expected="$cert_x509_guid\t$((db2_cert_size + 16 + 28))\t$((db2_cert_size + 16))\n"
@@ -519,7 +559,8 @@ for esd in "$parse_dir"/*.esd; do
     prefix="${esd%%.esd}"
     name="${prefix##*/}"
     if test "$name" = PK11; then expected="$pk_cert_owner\n"; out="$parse_dir/${pk_cert##*/}"
-    elif test "$name" = KEK11; then expected="$kek_cert_owner\n"; out="$parse_dir/${kek_cert##*/}"
+    elif test "$name" = KEK11; then expected="$kek1_cert_owner\n"; out="$parse_dir/${kek1_cert##*/}"
+    elif test "$name" = KEK21; then expected="$kek2_cert_owner\n"; out="$parse_dir/${kek2_cert##*/}"
     elif test "$name" = db11; then expected="$hashed_efi_owner\n"; out="$parse_dir/${hashed_efi_hash##*/}"
     elif test "$name" = db12; then expected="$hashed2_efi_owner\n"; out="$parse_dir/${hashed2_efi_hash##*/}"
     elif test "$name" = db21; then expected="$db1_cert_owner\n"; out="$parse_dir/${db1_cert##*/}"
@@ -554,6 +595,4 @@ echo_eval "$EFITOOL convert-to-hex -nl \"$tmp_hello\" >\"$tmp_hello_hex_nl\""
 echo_eval "$EFITOOL convert-from-hex -o \"${tmp_hello}3\" <\"$tmp_hello_hex_nl\""
 echo_eval "cmp \"$tmp_hello\" \"${tmp_hello}3\""
 
-printf "\nTest output files: %s\n" "$out_dir"
-
-printf "\nTests passed!\n"
+printf "\nTests passed!\n" >&2
