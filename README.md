@@ -103,7 +103,8 @@ The following CMake flags are recommended for development with GCC or Clang.
 $ cmake -B build-dev \
 -DCMAKE_C_STANDARD=99 \
 -DCMAKE_C_EXTENSIONS=OFF \
--DCMAKE_C_FLAGS="-Wall -Wextra -Wpedantic -Wconversion -Wundef -Wshadow -Wmissing-prototypes -Wmissing-variable-declarations \
+-DCMAKE_C_FLAGS="-Wall -Wextra -Wpedantic -Wconversion -Wundef -Wshadow \
+                 -Wmissing-prototypes -Wmissing-variable-declarations \
                  -fsanitize=undefined,address" \
 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
 -DCMAKE_BUILD_TYPE=Debug
@@ -144,6 +145,8 @@ $ build -p OvmfPkg/OvmfPkgX64.dsc -t GCC -a X64 -b DEBUG -D SECURE_BOOT_ENABLE=T
 $ test_dir="$(EFITOOL=Build/efitool/efitool "$efitool_path/test.sh" \
               Build/OvmfX64/DEBUG_GCC/X64/Shell.efi \
               Build/EfiToolPkg/RELEASE_GCC/X64/efitool.efi)"
-$ qemu-system-x86_64 -machine q35 -bios Build/OvmfX64/DEBUG_GCC/FV/OVMF.fd -drive if=virtio,format=raw,file=fat:rw:"$test_dir" \
-                     -debugcon stdio -global isa-debugcon.iobase=0x402
+$ qemu-system-x86_64 -machine q35 -bios Build/OvmfX64/DEBUG_GCC/FV/OVMF.fd \
+                     -drive if=virtio,format=raw,file=fat:rw:"$test_dir" \
+                     -display none -serial stdio -no-reboot \
+                     -debugcon file:Build/ovmf-debug.log -global isa-debugcon.iobase=0x402
 ```

@@ -160,11 +160,9 @@ size_t efi_main(void *image_handle, struct efi_system_table *system_table) {
     if (status != EFI_SUCCESS) return status;
     status = system_table->con_out->output_string(system_table->con_out, setup_mode_str);
     if (status != EFI_SUCCESS) return status;
-    status = system_table->con_out->output_string(system_table->con_out, L"\r\n\r\nPress any key to exit...\r\n");
+    status = system_table->con_out->output_string(system_table->con_out, L"\r\n");
     if (status != EFI_SUCCESS) return status;
 
-    struct efi_input_key key;
-    while (system_table->con_in->read_key_stroke(system_table->con_in, &key) != EFI_SUCCESS);
     return EFI_SUCCESS;
 }
 END
@@ -264,12 +262,26 @@ for efi in "$@"; do
     dir="$efi_dir"
     name="${efi##*/}"
     if test "$first" = 1; then
+        # The first file is expected to be EFI shell
         dir="$efi_dir/boot" && mkdir "$dir"
         name="bootx64.efi"
         first=0
-        cat >"$out_dir/startup.nsh" <<END
+        cat >"$out_dir/startup.nsh" <<"END"
 fs0:
+@echo "=== Loading PK, KEK and db ==="
 dmpstore -all -l dmpstore\sb.dsl
+@echo "=== Running signed.efi ==="
+efi\signed.efi
+@echo "=== Running hashed.efi ==="
+efi\hashed.efi
+@echo "=== Running hashed2.efi ==="
+efi\hashed2.efi
+@echo "=== Adding unsigned.efi hash to db ==="
+dmpstore -all -l dmpstore\sb_update.dsl
+@echo "=== Running unsigned.efi ==="
+efi\unsigned.efi
+@echo "=== Done ==="
+@reset -s "success"
 END
     fi
     efi_hash="$tmp_dir/efi.pehash"
