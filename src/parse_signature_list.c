@@ -5,7 +5,6 @@
 #include "util.h"
 
 #include <stdlib.h>
-#include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -48,9 +47,17 @@ static int parse_signature_list(const char *input_esl, const char *output_prefix
             ) < 0) goto inner_err_cleanup;
         }
 
+        struct efi_signature_data efi_sig_data;
+        efi_signature_data_read(&efi_sig_data, input_buffer + off);
+
         if (file_open(&out, out_name, FILE_MODE_WRITE) < 0) goto inner_err_cleanup;
         if (file_write(&out, input_buffer + off, efi_sig_list.signature_size) < 0) goto inner_err_cleanup;
         off += efi_sig_list.signature_size;
+
+        // Write parsed header to stdout
+        char owner_guid[UTIL_PRINT_GUID_BUFFER_SIZE];
+        util_print_guid(&efi_sig_data.signature_owner, &owner_guid[0]);
+        if (fprintf(stdout, "%s\n", &owner_guid[0]) < 0) goto inner_err_cleanup;
 
         inner_error = false;
 
@@ -59,17 +66,6 @@ static int parse_signature_list(const char *input_esl, const char *output_prefix
         free(out_name);
         if (inner_error) goto err_cleanup;
     }
-
-    // Write parsed header to stdout
-    char type_guid[UTIL_PRINT_GUID_BUFFER_SIZE];
-    util_print_guid(&efi_sig_list.signature_type, &type_guid[0]);
-    if (fprintf(
-        stdout,
-        "%s\t%" PRIuLEAST32 "\t%" PRIuLEAST32 "\n",
-        &type_guid[0],
-        efi_sig_list.signature_list_size,
-        efi_sig_list.signature_size
-    ) < 0) goto err_cleanup;
 
     status = 0;
 
