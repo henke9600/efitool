@@ -13,7 +13,7 @@
 
 static int prepare_auth2_signing(
     const unsigned char *var_name_ucs2, size_t var_name_ucs2_size,
-    const struct efi_guid *vendor_guid,
+    const struct efi_guid *vendor,
     uint_least32_t attributes,
     const struct efi_time *timestamp,
     const char *input_var_data,
@@ -32,7 +32,7 @@ static int prepare_auth2_signing(
     if (file_write(&out, var_name_ucs2, var_name_ucs2_size) < 0) goto err_cleanup;
     {
         unsigned char bytes[EFI_GUID_SIZE];
-        efi_guid_write(vendor_guid, &bytes[0]);
+        efi_guid_write(vendor, &bytes[0]);
         if (file_write(&out, &bytes[0], sizeof(bytes)) < 0) goto err_cleanup;
     }
     {

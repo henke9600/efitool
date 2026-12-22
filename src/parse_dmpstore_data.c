@@ -62,8 +62,8 @@ static int parse_dmpstore_data(const char *dmpstore_data, const char *output_dat
     var_name[var_name_len] = '\0';
     off += 2;
 
-    struct efi_guid owner;
-    efi_guid_read(&owner, input_buffer + off);
+    struct efi_guid vendor;
+    efi_guid_read(&vendor, input_buffer + off);
     off += EFI_GUID_SIZE;
 
     uint_least32_t attributes = x_load_u32(input_buffer + off);
@@ -73,9 +73,9 @@ static int parse_dmpstore_data(const char *dmpstore_data, const char *output_dat
     if (file_write(&out, input_buffer + off, data_size) < 0) goto err_cleanup;
 
     // Write parsed header to stdout
-    char owner_guid[UTIL_PRINT_GUID_BUFFER_SIZE];
-    util_print_guid(&owner, &owner_guid[0]);
-    if (fprintf(stdout, "%s\t%s\t", var_name, &owner_guid[0]) < 0) goto err_cleanup;
+    char vendor_guid[UTIL_PRINT_GUID_BUFFER_SIZE];
+    util_print_guid(&vendor, &vendor_guid[0]);
+    if (fprintf(stdout, "%s\t%s\t", var_name, &vendor_guid[0]) < 0) goto err_cleanup;
 
     if (util_puts_attribute_args(attributes) < 0) goto err_cleanup;
     if (fputs("\n", stdout) == EOF) goto err_cleanup;

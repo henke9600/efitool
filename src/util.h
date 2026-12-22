@@ -10,7 +10,7 @@
 
 int util_to_printable_ascii(char c);
 char util_from_printable_ascii(unsigned char ascii);
-int util_parse_int(const char *buffer, int max_chars, uint_least32_t *out_number);
+int util_parse_uint(const char *buffer, int max_chars, uint_least32_t *out_number);
 int util_parse_hex(const char *buffer, int max_chars, uint_least32_t *out_number);
 int util_parse_guid(struct efi_guid *guid, const char *buffer);
 #define UTIL_PRINT_GUID_BUFFER_SIZE x_ARRAY_LEN("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")

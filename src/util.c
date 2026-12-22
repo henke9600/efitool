@@ -12,7 +12,7 @@
 static const char
 util_printable_ascii[] = " !\"#\0%&\'()*+,-./0123456789:;<=>?\0ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\0abcdefghijklmnopqrstuvwxyz{|}~";
 
-int util_parse_int(const char *buffer, int max_chars, uint_least32_t *out_number) {
+int util_parse_uint(const char *buffer, int max_chars, uint_least32_t *out_number) {
     uint_least32_t result = 0;
     int i = 0;
     for (; i < max_chars; ++i) {
@@ -160,32 +160,32 @@ void util_print_guid(const struct efi_guid *guid, char *buffer) {
 
 int util_parse_timestamp(struct efi_time *timestamp, const char *buffer) {
     uint_least32_t parsed;
-    int num_parsed = util_parse_int(buffer, 4, &parsed);
+    int num_parsed = util_parse_uint(buffer, 4, &parsed);
     if (num_parsed != 4 || parsed < 1900 || parsed > 9999 || buffer[num_parsed] != '-') return -1;
     unsigned year = (unsigned)parsed;
     buffer += num_parsed + 1;
 
-    num_parsed = util_parse_int(buffer, 2, &parsed);
+    num_parsed = util_parse_uint(buffer, 2, &parsed);
     if (num_parsed != 2 || parsed < 1 || parsed > 12 || buffer[num_parsed] != '-') return -1;
     unsigned char month = (unsigned char)parsed;
     buffer += num_parsed + 1;
 
-    num_parsed = util_parse_int(buffer, 2, &parsed);
+    num_parsed = util_parse_uint(buffer, 2, &parsed);
     if (num_parsed != 2 || parsed < 1 || parsed > 31 || buffer[num_parsed] != ' ') return -1;
     unsigned char day = (unsigned char)parsed;
     buffer += num_parsed + 1;
 
-    num_parsed = util_parse_int(buffer, 2, &parsed);
+    num_parsed = util_parse_uint(buffer, 2, &parsed);
     if (num_parsed != 2 || parsed > 23 || buffer[num_parsed] != ':') return -1;
     unsigned char hour = (unsigned char)parsed;
     buffer += num_parsed + 1;
 
-    num_parsed = util_parse_int(buffer, 2, &parsed);
+    num_parsed = util_parse_uint(buffer, 2, &parsed);
     if (num_parsed != 2 || parsed > 59 || buffer[num_parsed] != ':') return -1;
     unsigned char minute = (unsigned char)parsed;
     buffer += num_parsed + 1;
 
-    num_parsed = util_parse_int(buffer, 2, &parsed);
+    num_parsed = util_parse_uint(buffer, 2, &parsed);
     if (num_parsed != 2 || parsed > 59 || buffer[num_parsed] != '\0') return -1;
     unsigned char second = (unsigned char)parsed;
 
