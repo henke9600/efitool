@@ -306,21 +306,21 @@ kek2_cert_owner=b330ea84-e685-4633-8119-f3ff232f5f14
 kek2_cert_esd="$build_dir/KEK21.esd"
 echo_eval "$EFITOOL build-signature-data -o \"$kek2_cert_esd\" $kek2_cert_owner \"$kek2_cert\""
 
-hashed_efi_owner=08610c35-0edc-4847-b3d1-1838a811407f
-hashed_efi_esd="$build_dir/db11.esd"
-echo_eval "$EFITOOL build-signature-data -o \"$hashed_efi_esd\" $hashed_efi_owner \"$hashed_efi_hash\""
-
-hashed2_efi_owner=2b52012c-9226-4398-a0c0-e507f3416af5
-hashed2_efi_esd="$build_dir/db12.esd"
-echo_eval "$EFITOOL build-signature-data -o \"$hashed2_efi_esd\" $hashed2_efi_owner \"$hashed2_efi_hash\""
-
 db1_cert_owner=29f5bcb5-f3fa-4e6d-b700-02b7f22e0a9b
-db1_cert_esd="$build_dir/db21.esd"
+db1_cert_esd="$build_dir/db11.esd"
 echo_eval "$EFITOOL build-signature-data -o \"$db1_cert_esd\" $db1_cert_owner \"$db1_cert\""
 
 db2_cert_owner=94e61999-ca9e-4efa-9857-5c0066248f79
-db2_cert_esd="$build_dir/db31.esd"
+db2_cert_esd="$build_dir/db21.esd"
 echo_eval "$EFITOOL build-signature-data -o \"$db2_cert_esd\" $db2_cert_owner \"$db2_cert\""
+
+hashed_efi_owner=08610c35-0edc-4847-b3d1-1838a811407f
+hashed_efi_esd="$build_dir/db31.esd"
+echo_eval "$EFITOOL build-signature-data -o \"$hashed_efi_esd\" $hashed_efi_owner \"$hashed_efi_hash\""
+
+hashed2_efi_owner=2b52012c-9226-4398-a0c0-e507f3416af5
+hashed2_efi_esd="$build_dir/db32.esd"
+echo_eval "$EFITOOL build-signature-data -o \"$hashed2_efi_esd\" $hashed2_efi_owner \"$hashed2_efi_hash\""
 
 unsigned_efi_owner=854893eb-8034-4211-b6c0-8b68536a11b9
 unsigned_efi_esd="$build_dir/db_update11.esd"
@@ -336,14 +336,14 @@ echo_eval "$EFITOOL build-signature-list -o \"$kek1_cert_esl\" $cert_x509_guid \
 kek2_cert_esl="$build_dir/KEK2.esl"
 echo_eval "$EFITOOL build-signature-list -o \"$kek2_cert_esl\" $cert_x509_guid \"$kek2_cert_esd\""
 
-hash_esl="$build_dir/db1.esl"
-echo_eval "$EFITOOL build-signature-list -o \"$hash_esl\" $cert_sha256_guid \"$hashed_efi_esd\" \"$hashed2_efi_esd\""
-
-db1_cert_esl="$build_dir/db2.esl"
+db1_cert_esl="$build_dir/db1.esl"
 echo_eval "$EFITOOL build-signature-list -o \"$db1_cert_esl\" $cert_x509_guid \"$db1_cert_esd\""
 
-db2_cert_esl="$build_dir/db3.esl"
+db2_cert_esl="$build_dir/db2.esl"
 echo_eval "$EFITOOL build-signature-list -o \"$db2_cert_esl\" $cert_x509_guid \"$db2_cert_esd\""
+
+hash_esl="$build_dir/db3.esl"
+echo_eval "$EFITOOL build-signature-list -o \"$hash_esl\" $cert_sha256_guid \"$hashed_efi_esd\" \"$hashed2_efi_esd\""
 
 unsigned_esl="$build_dir/db_update1.esl"
 echo_eval "$EFITOOL build-signature-list -o \"$unsigned_esl\" $cert_sha256_guid \"$unsigned_efi_esd\""
@@ -357,7 +357,7 @@ kek="$build_dir/kek.sigdb"
 echo_eval "$EFITOOL build-signature-database -o \"$kek\" \"$kek1_cert_esl\" \"$kek2_cert_esl\""
 
 db="$build_dir/db.sigdb"
-echo_eval "$EFITOOL build-signature-database -o \"$db\" \"$hash_esl\" \"$db1_cert_esl\" \"$db2_cert_esl\""
+echo_eval "$EFITOOL build-signature-database -o \"$db\" \"$db1_cert_esl\" \"$db2_cert_esl\" \"$hash_esl\""
 
 db_update="$build_dir/db_update.sigdb"
 echo_eval "$EFITOOL build-signature-database -o \"$db_update\" \"$unsigned_esl\""
@@ -556,9 +556,9 @@ for esl in "$parse_dir"/*.esl; do
     if test "$name" = PK1; then expected="$cert_x509_guid\t$((pk_cert_size + 16 + 28))\t$((pk_cert_size + 16))\n"
     elif test "$name" = KEK1; then expected="$cert_x509_guid\t$((kek1_cert_size + 16 + 28))\t$((kek1_cert_size + 16))\n"
     elif test "$name" = KEK2; then expected="$cert_x509_guid\t$((kek2_cert_size + 16 + 28))\t$((kek2_cert_size + 16))\n"
-    elif test "$name" = db1; then expected="$cert_sha256_guid\t$((48 * 2 + 28))\t48\n"
-    elif test "$name" = db2; then expected="$cert_x509_guid\t$((db1_cert_size + 16 + 28))\t$((db1_cert_size + 16))\n"
-    elif test "$name" = db3; then expected="$cert_x509_guid\t$((db2_cert_size + 16 + 28))\t$((db2_cert_size + 16))\n"
+    elif test "$name" = db1; then expected="$cert_x509_guid\t$((db1_cert_size + 16 + 28))\t$((db1_cert_size + 16))\n"
+    elif test "$name" = db2; then expected="$cert_x509_guid\t$((db2_cert_size + 16 + 28))\t$((db2_cert_size + 16))\n"
+    elif test "$name" = db3; then expected="$cert_sha256_guid\t$((48 * 2 + 28))\t48\n"
     elif test "$name" = db_update1; then expected="$cert_sha256_guid\t$((48 + 28))\t48\n"
     else exit 1; fi
 
@@ -573,10 +573,10 @@ for esd in "$parse_dir"/*.esd; do
     if test "$name" = PK11; then expected="$pk_cert_owner\n"; out="$parse_dir/${pk_cert##*/}"
     elif test "$name" = KEK11; then expected="$kek1_cert_owner\n"; out="$parse_dir/${kek1_cert##*/}"
     elif test "$name" = KEK21; then expected="$kek2_cert_owner\n"; out="$parse_dir/${kek2_cert##*/}"
-    elif test "$name" = db11; then expected="$hashed_efi_owner\n"; out="$parse_dir/${hashed_efi_hash##*/}"
-    elif test "$name" = db12; then expected="$hashed2_efi_owner\n"; out="$parse_dir/${hashed2_efi_hash##*/}"
-    elif test "$name" = db21; then expected="$db1_cert_owner\n"; out="$parse_dir/${db1_cert##*/}"
-    elif test "$name" = db31; then expected="$db2_cert_owner\n"; out="$parse_dir/${db2_cert##*/}"
+    elif test "$name" = db11; then expected="$db1_cert_owner\n"; out="$parse_dir/${db1_cert##*/}"
+    elif test "$name" = db21; then expected="$db2_cert_owner\n"; out="$parse_dir/${db2_cert##*/}"
+    elif test "$name" = db31; then expected="$hashed_efi_owner\n"; out="$parse_dir/${hashed_efi_hash##*/}"
+    elif test "$name" = db32; then expected="$hashed2_efi_owner\n"; out="$parse_dir/${hashed2_efi_hash##*/}"
     elif test "$name" = db_update11; then expected="$unsigned_efi_owner\n"; out="$parse_dir/${unsigned_efi_hash##*/}"
     else exit 1; fi
 
