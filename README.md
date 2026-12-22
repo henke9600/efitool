@@ -149,4 +149,5 @@ $ qemu-system-x86_64 -machine q35 -bios Build/OvmfX64/DEBUG_GCC/FV/OVMF.fd \
                      -drive if=virtio,format=raw,file=fat:rw:"$test_dir" \
                      -display none -serial stdio -global isa-debugcon.iobase=0x402 \
                      -debugcon file:Build/ovmf-debug.log
+$ rm -r "$test_dir"
 ```

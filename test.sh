@@ -23,14 +23,13 @@ sb_update_attrs="$sb_attrs --append-write"
 auth_timestamp="2001-02-03 01:02:03"
 auth_update_timestamp="2001-02-03 01:02:04"
 
-tmp_dir="$(mktemp -d)"
-out_dir="$tmp_dir/out" && mkdir "$out_dir"
+out_dir="$(mktemp -d)"
 printf "%s\n" "$out_dir"
+tmp_dir="$out_dir/tmp" && mkdir "$tmp_dir"
 cert_dir="$out_dir/cert" && mkdir "$cert_dir"
-efi_dir="$out_dir/efi" && mkdir "$efi_dir"
 dmpstore_dir="$out_dir/dmpstore" && mkdir "$dmpstore_dir"
 efivarfs_dir="$out_dir/efivarfs" && mkdir "$efivarfs_dir"
-build_dir="$tmp_dir/build" && mkdir "$build_dir"
+build_dir="$out_dir/build" && mkdir "$build_dir"
 parse_dir="$tmp_dir/parse" && mkdir "$parse_dir"
 stdout="$tmp_dir/stdout"
 
@@ -175,16 +174,16 @@ $CLANG -target x86_64-unknown-windows -Wall -Wextra -Werror -fuse-ld=lld -nostdl
 "
 }
 
-signed_efi="$efi_dir/signed.efi"
+signed_efi="$out_dir/signed.efi"
 compile_efi "$signed_efi"
 
-hashed_efi="$efi_dir/hashed.efi"
+hashed_efi="$out_dir/hashed.efi"
 compile_efi "$hashed_efi"
 
-hashed2_efi="$efi_dir/hashed2.efi"
+hashed2_efi="$out_dir/hashed2.efi"
 compile_efi "$hashed2_efi"
 
-unsigned_efi="$efi_dir/unsigned.efi"
+unsigned_efi="$out_dir/unsigned.efi"
 compile_efi "$unsigned_efi"
 
 # Prepare keys and certificates
@@ -259,11 +258,11 @@ echo_eval "cmp \"$signed_hashed2_efi_hash\" \"$hashed2_efi_hash\""
 # Sign and install user efi files
 first=1
 for efi in "$@"; do
-    dir="$efi_dir"
+    dir="$out_dir"
     name="${efi##*/}"
     if test "$first" = 1; then
         # The first file is expected to be EFI shell
-        dir="$efi_dir/boot" && mkdir "$dir"
+        dir="$out_dir/efi/boot" && mkdir -p "$dir"
         name="bootx64.efi"
         first=0
         cat >"$out_dir/startup.nsh" <<"END"
@@ -271,15 +270,15 @@ fs0:
 @echo "=== Loading PK, KEK and db ==="
 dmpstore -all -l dmpstore\sb.dsl
 @echo "=== Running signed.efi ==="
-efi\signed.efi
+signed.efi
 @echo "=== Running hashed.efi ==="
-efi\hashed.efi
+hashed.efi
 @echo "=== Running hashed2.efi ==="
-efi\hashed2.efi
+hashed2.efi
 @echo "=== Adding unsigned.efi hash to db ==="
 dmpstore -all -l dmpstore\sb_update.dsl
 @echo "=== Running unsigned.efi ==="
-efi\unsigned.efi
+unsigned.efi
 @echo "=== Done ==="
 @reset -s "success"
 END
@@ -614,5 +613,7 @@ echo_eval "cmp \"$tmp_hello\" \"${tmp_hello}2\""
 echo_eval "$EFITOOL convert-to-hex -nl \"$tmp_hello\" >\"$tmp_hello_hex_nl\""
 echo_eval "$EFITOOL convert-from-hex -o \"${tmp_hello}3\" <\"$tmp_hello_hex_nl\""
 echo_eval "cmp \"$tmp_hello\" \"${tmp_hello}3\""
+
+rm -rf "$tmp_dir"
 
 printf "\nTests passed!\n" >&2
