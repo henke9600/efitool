@@ -442,10 +442,10 @@ echo_eval "$EFITOOL build-dmpstore-list -o \"$sb_update_dsl\" \"$db_update_auth_
 
 # Parse dmpstore list
 echo_eval "$EFITOOL parse-dmpstore-list -o \"$parse_dir/sb\" \"$sb_dsl\" >\"$stdout\""
-echo_eval "printf '' | cmp \"$stdout\" -"
+echo_eval "printf '$global_variable_guid\n$global_variable_guid\n$image_security_database_guid\n' | cmp \"$stdout\" -"
 
 echo_eval "$EFITOOL parse-dmpstore-list -o \"$parse_dir/sb_update\" \"$sb_update_dsl\" >\"$stdout\""
-echo_eval "printf '' | cmp \"$stdout\" -"
+echo_eval "printf '$image_security_database_guid\n' | cmp \"$stdout\" -"
 
 # Parse dmpstore data
 parse_pk_auth="$parse_dir/${pk_auth##*/}"

@@ -13,6 +13,7 @@
 
 #define OUT_NAME_FMT "%s%zu%s"
 #define CONSTANT_SIZE (4 + 4 + EFI_GUID_SIZE + 4 + 4)
+#define VAR_NAME_UCS2_OFFSET 8
 static int parse_dmpstore_list(const char *input_ds_list, const char *output_prefix, const char *output_suffix) {
     int status = -1;
     unsigned char *input_buffer = NULL;
@@ -49,10 +50,17 @@ static int parse_dmpstore_list(const char *input_ds_list, const char *output_pre
             ) < 0) goto inner_err_cleanup;
         }
 
+        struct efi_guid vendor;
+        efi_guid_read(&vendor, input_buffer + off + VAR_NAME_UCS2_OFFSET + var_name_ucs2_size);
+
         size_t entry_size = CONSTANT_SIZE + var_name_ucs2_size + data_size;
         if (file_open(&out, out_name, FILE_MODE_WRITE) < 0) goto inner_err_cleanup;
         if (file_write(&out, input_buffer + off, entry_size) < 0) goto inner_err_cleanup;
         off += entry_size;
+
+        char vendor_guid[UTIL_PRINT_GUID_BUFFER_SIZE];
+        util_print_guid(&vendor, &vendor_guid[0]);
+        if (fprintf(stdout, "%s\n", &vendor_guid[0]) < 0) goto inner_err_cleanup;
 
         inner_error = false;
 
