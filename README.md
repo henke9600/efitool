@@ -147,6 +147,6 @@ $ test_dir="$(EFITOOL=Build/efitool/efitool "$efitool_path/test.sh" \
               Build/EfiToolPkg/RELEASE_GCC/X64/efitool.efi)"
 $ qemu-system-x86_64 -machine q35 -bios Build/OvmfX64/DEBUG_GCC/FV/OVMF.fd \
                      -drive if=virtio,format=raw,file=fat:rw:"$test_dir" \
-                     -display none -serial stdio -no-reboot \
-                     -debugcon file:Build/ovmf-debug.log -global isa-debugcon.iobase=0x402
+                     -display none -serial stdio -global isa-debugcon.iobase=0x402 \
+                     -debugcon file:Build/ovmf-debug.log
 ```
