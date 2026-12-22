@@ -4,6 +4,7 @@
 #include "file.h"
 #include "util.h"
 
+#include <inttypes.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -48,6 +49,17 @@ static int parse_signature_database(const char *input_db, const char *output_pre
         if (file_open(&out, out_name, FILE_MODE_WRITE) < 0) goto inner_err_cleanup;
         if (file_write(&out, input_buffer + off, efi_sig_list.signature_list_size) < 0) goto inner_err_cleanup;
         off += efi_sig_list.signature_list_size;
+
+        // Write parsed header to stdout
+        char type_guid[UTIL_PRINT_GUID_BUFFER_SIZE];
+        util_print_guid(&efi_sig_list.signature_type, &type_guid[0]);
+        if (fprintf(
+            stdout,
+            "%s\t%" PRIuLEAST32 "\t%" PRIuLEAST32 "\n",
+            &type_guid[0],
+            efi_sig_list.signature_list_size,
+            efi_sig_list.signature_size
+        ) < 0) goto inner_err_cleanup;
 
         inner_error = false;
 

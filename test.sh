@@ -537,17 +537,25 @@ echo_eval "printf '$auth_update_timestamp\t\n' | cmp \"$stdout\" -"
 echo_eval "cmp \"$tmp_db_update_auth_cert\" \"$kek2_cert\""
 
 # Parse signature databases
+expected_pk1="$cert_x509_guid\t$((pk_cert_size + 16 + 28))\t$((pk_cert_size + 16))"
+expected_kek1="$cert_x509_guid\t$((kek1_cert_size + 16 + 28))\t$((kek1_cert_size + 16))"
+expected_kek2="$cert_x509_guid\t$((kek2_cert_size + 16 + 28))\t$((kek2_cert_size + 16))"
+expected_db1="$cert_x509_guid\t$((db1_cert_size + 16 + 28))\t$((db1_cert_size + 16))"
+expected_db2="$cert_x509_guid\t$((db2_cert_size + 16 + 28))\t$((db2_cert_size + 16))"
+expected_db3="$cert_sha256_guid\t$((48 * 2 + 28))\t48"
+expected_db_update1="$cert_sha256_guid\t$((48 + 28))\t48"
+
 echo_eval "$EFITOOL parse-signature-database -o \"$parse_dir/PK\" \"$parse_pk\" >\"$stdout\""
-echo_eval "printf '' | cmp \"$stdout\" -"
+echo_eval "printf '$expected_pk1\n' | cmp \"$stdout\" -"
 
 echo_eval "$EFITOOL parse-signature-database -o \"$parse_dir/KEK\" \"$parse_kek\" >\"$stdout\""
-echo_eval "printf '' | cmp \"$stdout\" -"
+echo_eval "printf '$expected_kek1\n$expected_kek2\n' | cmp \"$stdout\" -"
 
 echo_eval "$EFITOOL parse-signature-database -o \"$parse_dir/db\" \"$parse_db\" >\"$stdout\""
-echo_eval "printf '' | cmp \"$stdout\" -"
+echo_eval "printf '$expected_db1\n$expected_db2\n$expected_db3\n' | cmp \"$stdout\" -"
 
 echo_eval "$EFITOOL parse-signature-database -o \"$parse_dir/db_update\" \"$parse_db_update\" >\"$stdout\""
-echo_eval "printf '' | cmp \"$stdout\" -"
+echo_eval "printf '$expected_db_update1\n' | cmp \"$stdout\" -"
 
 # Parse signature lists
 for esl in "$parse_dir"/*.esl; do
