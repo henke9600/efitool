@@ -1,8 +1,8 @@
 // Based on public domain code by D. J. Bernstein
 #include "sha256.h"
 
-#include <string.h>
 #include <stdint.h>
+#include <string.h>
 
 #define SHA256_BLOCK_SHIFT 6
 #define SHA256_BLOCK_MASK 63

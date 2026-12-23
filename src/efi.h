@@ -1,8 +1,8 @@
 #ifndef EFI_H
 #define EFI_H
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 // Definitions from UEFI 2.11
 

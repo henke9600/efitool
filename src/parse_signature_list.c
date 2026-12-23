@@ -1,12 +1,13 @@
 #include "parse_signature_list.h"
+
 #include "argparse.h"
 #include "efi.h"
 #include "file.h"
 #include "util.h"
 
-#include <stdlib.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define OUT_NAME_FMT "%s%zu%s"

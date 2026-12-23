@@ -1,11 +1,12 @@
 #include "convert_to_hex.h"
+
 #include "argparse.h"
 #include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int convert_to_hex(bool lowercase, bool no_newline, const char *input, const char *output_hex) {

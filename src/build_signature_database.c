@@ -1,9 +1,8 @@
 #include "build_signature_database.h"
+
 #include "argparse.h"
 #include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>

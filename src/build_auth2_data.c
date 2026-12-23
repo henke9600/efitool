@@ -1,15 +1,16 @@
 #include "build_auth2_data.h"
+
 #include "argparse.h"
+#include "asn1.h"
 #include "efi.h"
 #include "file.h"
 #include "util.h"
-#include "asn1.h"
 #include "x.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int build_auth2_data(

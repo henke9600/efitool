@@ -1,14 +1,14 @@
 #include "calculate_pe_hash.h"
+
 #include "argparse.h"
 #include "file.h"
-#include "util.h"
 #include "pe.h"
 #include "sha256.h"
+#include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int calculate_pe_hash(const char *input_pe, const char *output_sha256) {

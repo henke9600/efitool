@@ -1,13 +1,13 @@
 #include "build_signature_data.h"
+
 #include "argparse.h"
 #include "efi.h"
 #include "file.h"
 #include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int build_signature_data(const struct efi_guid *owner, const char *input, const char *output_sig_data) {

@@ -1,12 +1,13 @@
 #include "convert_from_hex.h"
+
 #include "argparse.h"
 #include "file.h"
 #include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int convert_from_hex(const char *input_hex, const char *output) {

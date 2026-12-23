@@ -1,30 +1,29 @@
 #include "argparse.h"
-#include "build_signature_data.h"
-#include "build_signature_list.h"
-#include "build_signature_database.h"
 #include "build_auth2_data.h"
 #include "build_dmpstore_data.h"
 #include "build_dmpstore_list.h"
 #include "build_efivarfs_data.h"
+#include "build_signature_data.h"
+#include "build_signature_database.h"
+#include "build_signature_list.h"
 #include "build_signed_pe.h"
-#include "parse_signature_data.h"
-#include "parse_signature_list.h"
-#include "parse_signature_database.h"
+#include "calculate_pe_hash.h"
+#include "convert_from_hex.h"
+#include "convert_to_hex.h"
 #include "parse_auth2_data.h"
 #include "parse_dmpstore_data.h"
 #include "parse_dmpstore_list.h"
 #include "parse_efivarfs_data.h"
+#include "parse_signature_data.h"
+#include "parse_signature_database.h"
+#include "parse_signature_list.h"
 #include "prepare_auth2_signing.h"
 #include "prepare_pe_signing.h"
-#include "calculate_pe_hash.h"
-#include "convert_to_hex.h"
-#include "convert_from_hex.h"
 
-#include <stdlib.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static int efitool_usage(FILE *file, const char *const *argv) {
     return fprintf(

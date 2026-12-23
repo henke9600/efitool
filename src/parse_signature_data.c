@@ -1,13 +1,13 @@
 #include "parse_signature_data.h"
+
 #include "argparse.h"
 #include "efi.h"
 #include "file.h"
 #include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int parse_signature_data(const char *signature_data, const char *output_data) {

@@ -1,10 +1,12 @@
 #include "asn1.h"
+
 #include "sha256.h"
 #include "x.h"
 
-#include <string.h>
 #include <assert.h>
+#include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
 // "<<<Obsolete>>>"
 static const unsigned char asn1_obsolete[] = { 0x3C, 0x3C, 0x3C, 0x4F, 0x62, 0x73, 0x6F, 0x6C, 0x65, 0x74, 0x65, 0x3E, 0x3E, 0x3E };

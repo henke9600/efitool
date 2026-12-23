@@ -1,8 +1,8 @@
 #ifndef PE_H
 #define PE_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #define PE_DATA_DIRECTORY_SIZE 8
 struct pe_data_directory {

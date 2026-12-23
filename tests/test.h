@@ -1,9 +1,8 @@
 #ifndef TEST_H
 #define TEST_H
 
-#include <stddef.h>
-#include <stdio.h>
 #include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 
 #define TEST_ASSERT(CONDITION) \

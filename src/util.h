@@ -4,7 +4,6 @@
 #include "efi.h"
 #include "x.h"
 
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 

@@ -1,7 +1,8 @@
 #include "efi.h"
+
 #include "x.h"
 
-#include <stdint.h>
+#include <stdbool.h>
 #include <string.h>
 
 const struct efi_guid efi_cert_type_pkcs7_guid = { 0x4AAFD29D, 0x68DF, 0x49EE, { 0x8A, 0xA9, 0x34, 0x7D, 0x37, 0x56, 0x65, 0xA7 } };

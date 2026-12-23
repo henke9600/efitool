@@ -1,7 +1,7 @@
 #include "crc32.c"
 
-#include "test.h"
 #include "crc32.h"
+#include "test.h"
 
 #include <stdio.h>
 #include <stdlib.h>

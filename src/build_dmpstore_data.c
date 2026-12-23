@@ -1,4 +1,5 @@
 #include "build_dmpstore_data.h"
+
 #include "argparse.h"
 #include "crc32.h"
 #include "efi.h"
@@ -6,10 +7,10 @@
 #include "util.h"
 #include "x.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int build_dmpstore_data(

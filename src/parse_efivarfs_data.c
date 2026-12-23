@@ -1,13 +1,14 @@
 #include "parse_efivarfs_data.h"
+
 #include "argparse.h"
 #include "file.h"
 #include "util.h"
 #include "x.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int parse_efivarfs_data(const char *input_efivarfs_data, const char *output_var_data) {

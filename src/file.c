@@ -1,10 +1,8 @@
 #include "file.h"
+
 #include "util.h"
 
-#include <stdbool.h>
-#include <stddef.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
 
 void file_init(struct file *self) {

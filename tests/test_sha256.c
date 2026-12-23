@@ -1,10 +1,8 @@
 #include "sha256.c"
 
-#include "test.h"
 #include "sha256.h"
+#include "test.h"
 
-#include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

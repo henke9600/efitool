@@ -1,14 +1,14 @@
 #include "prepare_pe_signing.h"
+
 #include "argparse.h"
 #include "file.h"
 #include "pe.h"
 #include "sha256.h"
 #include "util.h"
 
-#include <stdlib.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int prepare_pe_signing(const char *input_pe_sha256, const char *output_to_be_signed) {

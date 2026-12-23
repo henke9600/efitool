@@ -1,8 +1,8 @@
 #ifndef SHA256_H
 #define SHA256_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #define SHA256_HASH_SIZE 32
 #define SHA256_BLOCK_SIZE 64
